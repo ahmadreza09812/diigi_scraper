@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: digikala_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  scraper:
+    build: .
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+    volumes:
+      - ./app:/app
+    command: python main.py
+
+  api:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=db
+    volumes:
+      - ./app:/app
+    command: python api.py
+
+volumes:
+  postgres_data:
